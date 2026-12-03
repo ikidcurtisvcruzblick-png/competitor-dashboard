@@ -52,6 +52,7 @@
   .low{background:var(--warn-bg);color:var(--warn)}
   .up{color:var(--up)} .down{color:var(--down)}
   .tbl{max-height:560px;overflow:auto}
+  td.promo{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tbl thead th{position:sticky;top:0;z-index:2;background:var(--card,var(--bg,#fff))}
   a{color:var(--primary);text-decoration:none}
   #msg{padding:40px;text-align:center;color:var(--muted)}
@@ -176,6 +177,7 @@ function summary(groups) {
       dPrice: fp && lp ? (lp / fp - 1) : null,
       rating: [...a].reverse().find(x => x.rating != null)?.rating ?? null,
       reviews: [...a].reverse().find(x => x.reviews != null)?.reviews ?? null,
+      deal: last.deal || '', coupon: last.coupon || '', promo_code: last.promo_code || '',
       dReviews: (() => { const f = a.find(x => x.reviews != null)?.reviews, l = [...a].reverse().find(x => x.reviews != null)?.reviews; return f != null && l != null ? l - f : null; })(), sub_bsr: last.sub_bsr, sub0: first.sub_bsr,
       dBsr: first.sub_bsr && last.sub_bsr ? first.sub_bsr - last.sub_bsr : null,
       bestBsr: Math.min(...a.map(x => x.sub_bsr || 1e9)), stock: last.stock, oosDays, sub_cat: last.sub_cat,
@@ -218,7 +220,7 @@ function renderKpis(sum) {
 }
 
 const COLS = [
-  ['site','市场'],['role','类型'],['brand','品牌'],['asin','ASIN'],['parent','父单名'],['owner','运营负责人'],['price','当前价'],['dPrice','价格变化'],['rating','星级'],['reviews','Rating数'],
+  ['site','市场'],['role','类型'],['brand','品牌'],['asin','ASIN'],['parent','父单名'],['owner','运营负责人'],['price','当前价'],['dPrice','价格变化'],['rating','星级'],['reviews','Rating数'],['deal','活动'],['coupon','Coupon'],['promo_code','Code'],
   ['sub_bsr','小类排名'],['dBsr','小类变化'],['bestBsr','小类最佳'],['sub_cat','小类名称'],
   ['bsr','大类排名'],['dBig','大类变化'],['big_cat','大类名称'],['stock','库存'],['oosDays','缺货天数']
 ];
@@ -243,6 +245,7 @@ function renderTable(sum) {
       <td class="n">${s.price != null ? c + s.price.toFixed(2) : '-'}</td><td class="n">${dp}</td>
       <td class="n">${s.rating != null ? '★' + s.rating.toFixed(1) : '-'}</td>
       <td class="n">${s.reviews != null ? s.reviews.toLocaleString() + (s.dReviews ? ` <span class="hint">(+${s.dReviews})</span>` : '') : '-'}</td>
+      <td class="promo" title="${s.deal}">${s.deal || '-'}</td><td class="promo" title="${s.coupon}">${s.coupon || '-'}</td><td class="promo" title="${s.promo_code}">${s.promo_code || '-'}</td>
       <td class="n">${s.sub_bsr ? '#' + s.sub_bsr : '-'}</td><td class="n">${db}</td><td class="n">${s.bestBsr < 1e9 ? '#' + s.bestBsr : '-'}</td>
       <td>${s.sub_cat || ''}</td>
       <td class="n">${s.bsr ? '#' + s.bsr.toLocaleString() : '-'}</td><td class="n">${dbig}</td><td>${s.big_cat || '-'}</td>
@@ -280,7 +283,7 @@ function renderCharts(groups, sum) {
 }
 
 function exportCsv() {
-  const rows = filtered(), keys = ['date','site','role','brand','asin','parent','owner','price','rating','reviews','sub_bsr','sub_cat','bsr','big_cat','stock','coupon'];
+  const rows = filtered(), keys = ['date','site','role','brand','asin','parent','owner','price','rating','reviews','deal','coupon','promo_code','sub_bsr','sub_cat','bsr','big_cat','stock','coupon'];
   const csv = '\ufeff' + keys.join(',') + '\n' + rows.map(r => keys.map(k => `"${r[k] ?? ''}"`).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
